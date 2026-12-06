@@ -62,9 +62,10 @@ function renderBudgetLimits() {
   container.replaceChildren();
   CATEGORIES.forEach((category, index) => {
     const budgetForm = document.createElement('form');
-    budgetForm.className = 'budget-form';
+    budgetForm.className = 'budget-form min-w-0 rounded-md border border-solid border-outline bg-surface-container p-4';
     budgetForm.noValidate = true;
     const title = document.createElement('h3');
+    title.className = 'm-0 mb-4 text-title font-bold';
     title.id = `budget-category-${index}`;
     title.textContent = category;
     budgetForm.setAttribute('aria-labelledby', title.id);
@@ -79,7 +80,7 @@ function renderBudgetLimits() {
     input.value = limits && limits[category] ? money(limits[category]).replace(' ₸', '') : '';
     const saved = document.createElement('p');
     saved.id = `budget-saved-${index}`;
-    saved.className = 'budget-saved muted';
+    saved.className = 'mt-4 mb-0 text-on-surface-variant [overflow-wrap:anywhere]';
     saved.setAttribute('aria-live', 'polite');
     saved.textContent = limits === null ? 'Лимит недоступен' : limits[category] ? `Лимит: ${money(limits[category])}` : 'Лимит не задан';
     const error = document.createElement('p');
@@ -93,6 +94,7 @@ function renderBudgetLimits() {
     button.textContent = 'Сохранить';
     budgetForm.append(title, label, button, saved, error);
     const spent = document.createElement('p');
+    spent.className = 'my-4 [overflow-wrap:anywhere]';
     spent.id = `budget-spent-${index}`;
     const balance = document.createElement('p');
     balance.id = `budget-balance-${index}`;
@@ -155,8 +157,8 @@ function updateBudgetBalances() {
     const warning = document.querySelector(`#budget-warning-${index}`);
     saved.textContent = limits === null ? 'Лимит недоступен' : limit ? `Лимит: ${money(limit)}` : 'Лимит не задан';
     document.querySelector(`#budget-spent-${index}`).textContent = storageReady ? `Потрачено: ${money(spent)}` : 'Потрачено: недоступно';
-    balance.className = 'budget-balance';
-    warning.className = 'budget-warning';
+    balance.className = 'my-4 [overflow-wrap:anywhere]';
+    warning.className = 'my-4 [overflow-wrap:anywhere] empty:hidden';
     warning.textContent = '';
     if (limits === null || !storageReady) {
       balance.textContent = 'Осталось: недоступно';
@@ -166,7 +168,7 @@ function updateBudgetBalances() {
       const remaining = limit - spent;
       balance.textContent = `Осталось: ${money(remaining)}`;
       if (remaining <= 0) {
-        const state = remaining < 0 ? 'budget-over' : 'budget-reached';
+        const state = remaining < 0 ? 'text-error font-bold' : 'text-warning font-bold';
         balance.className += ` ${state}`;
         warning.className += ` ${state}`;
         warning.textContent = remaining < 0 ? 'Перерасход' : 'Лимит достигнут';
@@ -222,8 +224,11 @@ function render() {
   categoryTotals.replaceChildren();
   for (const category of CATEGORIES) {
     const group = document.createElement('div');
+    group.className = 'min-w-0 rounded-md bg-surface-container p-4';
     const label = document.createElement('dt');
+    label.className = 'text-label text-on-surface-variant';
     const value = document.createElement('dd');
+    value.className = 'm-0 mt-2 font-bold [overflow-wrap:anywhere]';
     label.textContent = category;
     value.textContent = money(current.filter(item => item.category === category).reduce((sum, item) => sum + item.amount, 0));
     group.append(label, value);
@@ -234,17 +239,19 @@ function render() {
   document.querySelector('#empty').hidden = expenses.length > 0;
   for (const item of expenses) {
     const row = document.createElement('li');
-    row.className = 'expense';
+    row.className = 'flex items-center justify-between gap-4 border-0 border-t border-solid border-outline py-4 first:border-t-0';
     const info = document.createElement('div');
-    info.className = 'expense-info';
+    info.className = 'min-w-0 [overflow-wrap:anywhere]';
     const amount = document.createElement('strong');
+    amount.className = 'text-title font-bold';
     amount.textContent = money(item.amount);
     const details = document.createElement('p');
-    details.className = 'muted';
+    details.className = 'm-0 mt-2 text-body text-on-surface-variant';
     details.textContent = `${item.category} · ${item.date.split('-').reverse().join('.')}`;
     info.append(amount, details);
     if (item.comment) {
       const comment = document.createElement('p');
+      comment.className = 'm-0 mt-2 text-body';
       comment.textContent = item.comment;
       info.append(comment);
     }
