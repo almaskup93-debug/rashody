@@ -1,33 +1,93 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="font-sans bg-surface text-on-surface [color-scheme:light]">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Учёт расходов</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-primary: #7c203a;
+      --color-on-primary: #ffffff;
+      --color-primary-container: #ffdadf;
+      --color-on-primary-container: #3e0017;
+      --color-primary-hover: #64152c;
+      --color-surface: #fff8f8;
+      --color-on-surface: #24191c;
+      --color-surface-container: #f5e6e9;
+      --color-surface-container-lowest: #ffffff;
+      --color-on-surface-variant: #594146;
+      --color-outline: #80656c;
+      --color-error: #a02820;
+      --color-on-error: #ffffff;
+      --color-error-container: #ffdad6;
+      --color-on-error-container: #410002;
+      --color-error-container-hover: #f5c2bd;
+      --color-warning: #704900;
+      --color-shadow: #24191c;
+
+      --font-sans: system-ui, sans-serif;
+      --text-display: 40px;
+      --text-display--line-height: 48px;
+      --text-headline: 32px;
+      --text-headline--line-height: 40px;
+      --text-title: 20px;
+      --text-title--line-height: 24px;
+      --text-body: 16px;
+      --text-body--line-height: 24px;
+      --text-label: 14px;
+      --text-label--line-height: 24px;
+      --font-weight-regular: 400;
+      --font-weight-medium: 500;
+      --font-weight-semibold: 600;
+      --font-weight-bold: 700;
+      --tracking-heading: -0.035em;
+      --tracking-eyebrow: 0.09em;
+
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 28px;
+      --shadow-level-0: 0 0 0 0 var(--color-shadow);
+      --shadow-level-1: 0 1px 3px color-mix(in srgb, var(--color-shadow) 16%, transparent);
+      --shadow-level-2: 0 2px 6px color-mix(in srgb, var(--color-shadow) 20%, transparent);
+    }
+  </style>
+  <style>
+    /* Сохраняем текущий вид страницы при подключении сброса Tailwind. */
+    @layer base {
+      *, ::before, ::after, ::backdrop { all: revert-layer; }
+    }
+  </style>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
-<body>
-  <main>
-    <header><p class="eyebrow">Личные финансы</p><h1>Учёт расходов</h1><p>Записывайте траты и следите за итогом месяца.</p></header>
-    <section class="card" aria-labelledby="total-title">
-      <h2 id="total-title">За текущий месяц</h2>
-      <p id="month-label" class="muted"></p>
-      <p id="total" class="total" aria-live="polite">0 ₸</p>
-      <dl id="category-totals" class="category-totals" aria-label="Итоги по категориям"></dl>
+<body class="m-0">
+  <main class="mx-auto max-w-[800px] px-4 py-8 max-[520px]:pt-5">
+    <header class="mb-6 text-on-surface">
+      <p class="my-4 text-label! font-bold tracking-eyebrow text-primary uppercase">Личные финансы</p>
+      <h1 class="my-2 text-headline font-bold tracking-heading min-[667px]:text-display">Учёт расходов</h1>
+      <p class="my-4 text-body font-regular text-on-surface-variant">Записывайте траты и следите за итогом месяца.</p>
+    </header>
+    <section class="my-4 rounded-lg border border-solid border-outline bg-surface-container-lowest p-6 shadow-level-1" aria-labelledby="total-title">
+      <h2 id="total-title" class="m-0 mb-4 text-title font-bold">За текущий месяц</h2>
+      <p id="month-label" class="my-4 text-body text-on-surface-variant"></p>
+      <p id="total" class="m-0 mt-2 text-headline! font-bold [overflow-wrap:anywhere] min-[600px]:text-display!" aria-live="polite">0 ₸</p>
+      <dl id="category-totals" class="m-0 mt-6 grid grid-cols-2 gap-4" aria-label="Итоги по категориям"></dl>
     </section>
-    <section class="card" aria-labelledby="budget-title">
-      <h2 id="budget-title">Бюджет на месяц</h2>
-      <p id="budget-month" class="muted"></p>
+    <section class="my-4 rounded-lg border border-solid border-outline bg-surface-container-lowest p-6 shadow-level-1" aria-labelledby="budget-title">
+      <h2 id="budget-title" class="m-0 mb-4 text-title font-bold">Бюджет на месяц</h2>
+      <p id="budget-month" class="my-4 text-body text-on-surface-variant"></p>
       <p id="budget-status" class="error" role="status"></p>
-      <div id="budget-forms" class="budget-forms"></div>
+      <div id="budget-forms" class="grid grid-cols-2 gap-4 max-[520px]:grid-cols-1"></div>
     </section>
-    <section class="card" aria-labelledby="form-title">
-      <h2 id="form-title">Добавить трату</h2>
+    <section class="my-4 rounded-lg border border-solid border-outline bg-surface-container-lowest p-6 shadow-level-1" aria-labelledby="form-title">
+      <h2 id="form-title" class="m-0 mb-4 text-title font-bold">Добавить трату</h2>
       <form id="expense-form" novalidate>
         <div class="fields">
           <label>Сумма, ₸<input id="amount" name="amount" inputmode="numeric" placeholder="5 000" required aria-describedby="amount-error"><span id="amount-error" class="error" aria-live="polite"></span></label>
-          <label>Категория<select id="category" name="category"><option>Еда</option><option>Транспорт</option><option>Дом</option><option>Другое</option></select></label>
+          <label>Категория<select id="category" name="category"><option>Еда</option><option>Транспорт</option><option>Дом</option><option>Другое</option><option>Коммуналка</option><option>Подписки</option></select></label>
           <label>Дата<input id="date" name="date" type="date" required aria-describedby="date-error"><span id="date-error" class="error" aria-live="polite"></span></label>
           <label>Комментарий <span class="muted">(необязательно)</span><input id="comment" name="comment" type="text" maxlength="300" placeholder="Например, продукты"></label>
         </div>
@@ -35,8 +95,8 @@
       </form>
       <p id="status" role="status"></p>
     </section>
-    <section class="card" aria-labelledby="list-title"><h2 id="list-title">Все траты</h2><p id="empty" class="muted">Пока нет трат. Добавьте первую.</p><ul id="expenses" class="expenses"></ul></section>
-    <footer>Данные сохраняются только в этом браузере.</footer>
+    <section class="my-4 rounded-lg border border-solid border-outline bg-surface-container-lowest p-6 shadow-level-1" aria-labelledby="list-title"><h2 id="list-title" class="m-0 mb-4 text-title font-bold">Все траты</h2><p id="empty" class="my-4 text-body text-on-surface-variant">Пока нет трат. Добавьте первую.</p><ul id="expenses" class="m-0 list-none p-0"></ul></section>
+    <footer class="py-4 text-label text-on-surface-variant">Данные сохраняются только в этом браузере.</footer>
   </main>
 </body>
 </html>
