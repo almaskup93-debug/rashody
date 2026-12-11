@@ -301,6 +301,12 @@ form.addEventListener('submit', event => {
   }
 });
 
+document.querySelector('#feedback-form').addEventListener("submit", event => {
+  event.preventDefault();
+  document.querySelector('#feedback-status').textContent = 'Спасибо, сообщение получено';
+  event.currentTarget.reset();
+});
+
 dateInput.value = localDate();
 loadExpenses();
 render();

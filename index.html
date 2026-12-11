@@ -97,6 +97,22 @@
     </section>
     <section class="my-4 rounded-lg border border-solid border-outline bg-surface-container-lowest p-6 shadow-level-1" aria-labelledby="list-title"><h2 id="list-title" class="m-0 mb-4 text-title font-bold">Все траты</h2><p id="empty" class="my-4 text-body text-on-surface-variant">Пока нет трат. Добавьте первую.</p><ul id="expenses" class="m-0 list-none p-0"></ul></section>
     <footer class="py-4 text-label text-on-surface-variant">Данные сохраняются только в этом браузере.</footer>
+    <section class="my-4 rounded-lg border border-solid border-outline bg-surface-container-lowest p-6 shadow-level-1" aria-labelledby="feedback-title">
+      <h2 id="feedback-title" class="m-0 mb-4 text-title font-bold">Обратная связь</h2>
+      <form id="feedback-form" class="grid gap-4" novalidate>
+        <label class="text-label! font-semibold">Имя
+          <input name="name" type="text" autocomplete="name" class="min-h-12 min-w-0 w-full rounded-sm! border-outline! bg-surface-container-lowest! px-4! py-2! text-body! text-on-surface focus-visible:outline-primary!">
+        </label>
+        <label class="text-label! font-semibold">E-mail/Номер
+          <input name="contact" type="text" class="min-h-12 min-w-0 w-full rounded-sm! border-outline! bg-surface-container-lowest! px-4! py-2! text-body! text-on-surface focus-visible:outline-primary!">
+        </label>
+        <label class="text-label! font-semibold">Сообщение
+          <textarea name="message" rows="4" class="box-border min-h-12 min-w-0 w-full max-w-full resize-y rounded-sm border border-solid border-outline bg-surface-container-lowest px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-primary!"></textarea>
+        </label>
+        <button type="submit" class="min-h-12 rounded-xl! bg-primary! px-6! py-2! text-label! font-semibold! text-on-primary! cursor-pointer hover:bg-primary-hover! focus-visible:outline-primary!">Отправить</button>
+      </form>
+      <p id="feedback-status" class="m-0 mt-4 text-body text-on-surface-variant empty:hidden" role="status"></p>
+    </section>
   </main>
 </body>
 </html>
