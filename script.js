@@ -301,10 +301,144 @@ form.addEventListener('submit', event => {
   }
 });
 
-document.querySelector('#feedback-form').addEventListener("submit", event => {
+const feedbackForm = document.querySelector('#feedback-form');
+const feedbackStatus = document.querySelector('#feedback-status');
+const feedbackName = document.querySelector('#feedback-name');
+const feedbackEmail = document.querySelector('#feedback-email');
+const feedbackPhone = document.querySelector('#feedback-phone');
+const feedbackMessage = document.querySelector('#feedback-message');
+
+// Считает символы в тексте: эмодзи и редкие буквы — за один символ.
+function countCharacters(text) {
+  return Array.from(text).length;
+}
+
+// Возвращает текст ошибки для имени или пустую строку, если имя верное.
+function getNameError(value) {
+  const name = value.trim();
+  if (name === '') {
+    return 'Введите имя.';
+  } else if (countCharacters(name) > 100) {
+    return 'Имя должно быть не длиннее 100 символов.';
+  } else if (!/^[\p{L}\p{M}]+(?:[ -][\p{L}\p{M}]+)*$/u.test(name)) {
+    return 'Используйте только буквы, одиночные пробелы и дефисы между частями имени.';
+  }
+  return '';
+}
+
+// Возвращает текст ошибки для email или пустую строку, если email верный.
+function getEmailError(value) {
+  const email = value.trim();
+  if (email === '') {
+    return 'Введите email.';
+  } else if (/\s/.test(email)) {
+    return 'Email не должен содержать пробелы.';
+  }
+  const parts = email.split('@');
+  if (parts.length !== 2 || parts[0] === '' || parts[1] === '') {
+    return 'Введите email с одним @ и текстом до и после него.';
+  }
+  const domainParts = parts[1].split('.');
+  if (domainParts.length < 2 || domainParts.includes('')) {
+    return 'После @ укажите адрес с точкой, например example.kz.';
+  }
+  return '';
+}
+
+// Оформляет номер как +7 (701) 123-45-67; неподходящий ввод возвращает без изменений.
+function formatPhone(value) {
+  if (!/^\s*\+?[\d\s()-]*$/.test(value)) return value;
+  const digits = value.replace(/\D/g, '');
+  const startsWithPlus = value.trim().startsWith('+');
+  if (digits === '' || digits.length > 11) return value;
+  if (digits[0] !== '7' && (digits[0] !== '8' || startsWithPlus)) return value;
+  let phone = '+7';
+  if (digits.length > 1) phone += ` (${digits.slice(1, 4)}`;
+  if (digits.length > 4) phone += `) ${digits.slice(4, 7)}`;
+  if (digits.length > 7) phone += `-${digits.slice(7, 9)}`;
+  if (digits.length > 9) phone += `-${digits.slice(9, 11)}`;
+  return phone;
+}
+
+// Возвращает текст ошибки для телефона или пустую строку, если номер верный.
+function getPhoneError(value) {
+  const phone = value.trim();
+  if (phone === '') {
+    return 'Введите телефон.';
+  } else if (!/^[\d+\s()-]+$/.test(phone)) {
+    return 'Используйте в телефоне только цифры, +, пробелы, скобки и дефисы.';
+  } else if (!/^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/.test(formatPhone(phone))) {
+    return 'Введите телефон в формате +7 (701) 123-45-67.';
+  }
+  return '';
+}
+
+// Возвращает текст ошибки для сообщения или пустую строку, если оно верное.
+function getMessageError(value) {
+  const message = value.trim();
+  if (message === '') {
+    return 'Введите сообщение.';
+  } else if (countCharacters(message) > 300) {
+    return 'Сообщение должно быть не длиннее 300 символов.';
+  }
+  return '';
+}
+
+// Показывает ошибку под полем; пустой текст убирает прежнюю ошибку.
+function showFieldError(field, errorText) {
+  document.querySelector(`#${field.id}-error`).textContent = errorText;
+  field.setAttribute('aria-invalid', String(errorText !== ''));
+}
+
+// Находит место курсора сразу после указанного по счёту номера цифры.
+function findCaretPosition(text, digitCount) {
+  let position = text.startsWith('+') ? 1 : 0;
+  let found = 0;
+  while (found < digitCount && position < text.length) {
+    if (/\d/.test(text[position])) found += 1;
+    position += 1;
+  }
+  return position;
+}
+
+// Оформляет телефон во время ввода и оставляет курсор у той же цифры.
+function applyPhoneMask() {
+  const phone = formatPhone(feedbackPhone.value);
+  if (phone === feedbackPhone.value) return;
+  const digitsBeforeCaret = feedbackPhone.value.slice(0, feedbackPhone.selectionStart).replace(/\D/g, '').length;
+  const caret = findCaretPosition(phone, digitsBeforeCaret);
+  feedbackPhone.value = phone;
+  feedbackPhone.setSelectionRange(caret, caret);
+}
+
+// Проверяет все поля обратной связи и возвращает первое неверное или null.
+function findInvalidFeedbackField() {
+  const checks = [
+    { field: feedbackName, error: getNameError(feedbackName.value) },
+    { field: feedbackEmail, error: getEmailError(feedbackEmail.value) },
+    { field: feedbackPhone, error: getPhoneError(feedbackPhone.value) },
+    { field: feedbackMessage, error: getMessageError(feedbackMessage.value) },
+  ];
+  let firstInvalid = null;
+  for (const check of checks) {
+    showFieldError(check.field, check.error);
+    if (check.error !== '' && firstInvalid === null) firstInvalid = check.field;
+  }
+  return firstInvalid;
+}
+
+feedbackPhone.addEventListener('input', applyPhoneMask);
+
+feedbackForm.addEventListener('submit', event => {
   event.preventDefault();
-  document.querySelector('#feedback-status').textContent = 'Спасибо, сообщение получено';
-  event.currentTarget.reset();
+  feedbackStatus.textContent = '';
+  const invalidField = findInvalidFeedbackField();
+  if (invalidField !== null) {
+    invalidField.focus();
+  } else {
+    feedbackForm.reset();
+    feedbackStatus.textContent = 'Спасибо, сообщение получено';
+  }
 });
 
 dateInput.value = localDate();

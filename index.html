@@ -100,15 +100,30 @@
     <section class="my-4 rounded-lg border border-solid border-outline bg-surface-container-lowest p-6 shadow-level-1" aria-labelledby="feedback-title">
       <h2 id="feedback-title" class="m-0 mb-4 text-title font-bold">Обратная связь</h2>
       <form id="feedback-form" class="grid gap-4" novalidate>
-        <label class="text-label! font-semibold">Имя
-          <input name="name" type="text" autocomplete="name" class="min-h-12 min-w-0 w-full rounded-sm! border-outline! bg-surface-container-lowest! px-4! py-2! text-body! text-on-surface focus-visible:outline-primary!">
-        </label>
-        <label class="text-label! font-semibold">E-mail/Номер
-          <input name="contact" type="text" class="min-h-12 min-w-0 w-full rounded-sm! border-outline! bg-surface-container-lowest! px-4! py-2! text-body! text-on-surface focus-visible:outline-primary!">
-        </label>
-        <label class="text-label! font-semibold">Сообщение
-          <textarea name="message" rows="4" class="box-border min-h-12 min-w-0 w-full max-w-full resize-y rounded-sm border border-solid border-outline bg-surface-container-lowest px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-primary!"></textarea>
-        </label>
+        <div class="min-w-0">
+          <label class="text-label! font-semibold">Имя
+            <input id="feedback-name" name="name" type="text" autocomplete="name" required aria-describedby="feedback-name-error" class="min-h-12 min-w-0 w-full rounded-sm! border-outline! bg-surface-container-lowest! px-4! py-2! text-body! text-on-surface focus-visible:outline-primary! aria-invalid:border-error!">
+          </label>
+          <p id="feedback-name-error" class="m-0 mt-2 text-label text-error empty:hidden"></p>
+        </div>
+        <div class="min-w-0">
+          <label class="text-label! font-semibold">Email
+            <input id="feedback-email" name="email" type="text" inputmode="email" autocomplete="email" placeholder="ivan@example.kz" required aria-describedby="feedback-email-error" class="min-h-12 min-w-0 w-full rounded-sm! border-outline! bg-surface-container-lowest! px-4! py-2! text-body! text-on-surface focus-visible:outline-primary! aria-invalid:border-error!">
+          </label>
+          <p id="feedback-email-error" class="m-0 mt-2 text-label text-error empty:hidden"></p>
+        </div>
+        <div class="min-w-0">
+          <label class="text-label! font-semibold">Телефон
+            <input id="feedback-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 (701) 123-45-67" required aria-describedby="feedback-phone-error" class="min-h-12 min-w-0 w-full rounded-sm! border-outline! bg-surface-container-lowest! px-4! py-2! text-body! text-on-surface focus-visible:outline-primary! aria-invalid:border-error!">
+          </label>
+          <p id="feedback-phone-error" class="m-0 mt-2 text-label text-error empty:hidden"></p>
+        </div>
+        <div class="min-w-0">
+          <label class="text-label! font-semibold">Сообщение
+            <textarea id="feedback-message" name="message" rows="4" required aria-describedby="feedback-message-error" class="box-border min-h-12 min-w-0 w-full max-w-full resize-y rounded-sm border border-solid border-outline bg-surface-container-lowest px-4 py-2 font-sans text-body text-on-surface focus-visible:outline-primary! aria-invalid:border-error!"></textarea>
+          </label>
+          <p id="feedback-message-error" class="m-0 mt-2 text-label text-error empty:hidden"></p>
+        </div>
         <button type="submit" class="min-h-12 rounded-xl! bg-primary! px-6! py-2! text-label! font-semibold! text-on-primary! cursor-pointer hover:bg-primary-hover! focus-visible:outline-primary!">Отправить</button>
       </form>
       <p id="feedback-status" class="m-0 mt-4 text-body text-on-surface-variant empty:hidden" role="status"></p>
