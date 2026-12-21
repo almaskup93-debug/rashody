@@ -63,7 +63,7 @@ function AddSpendDialog({ triggerRef, onAdd, onOpen }) {
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button ref={triggerRef} className="w-full sm:w-fit">Добавить трату</Button>
+        <Button ref={triggerRef} size="xl" className="w-full sm:w-fit">Добавить трату</Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 text-base sm:max-w-md">
         <DialogHeader>
