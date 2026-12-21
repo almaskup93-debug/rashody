@@ -1,31 +1,98 @@
-import SpendCard from './components/SpendCard.jsx'
-import './App.css'
+import { useEffect, useRef, useState } from 'react'
+import AddSpendDialog from '@/components/AddSpendDialog'
+import BudgetSection from '@/components/BudgetSection'
+import FeedbackSection from '@/components/FeedbackSection'
+import SectionCard from '@/components/SectionCard'
+import SpendList from '@/components/SpendList'
+import TotalSection from '@/components/TotalSection'
+import { formatMonth, loadExpenses, localDate, storeExpenses, sumAmounts } from '@/lib/expenses'
 
-const spends = [
-  { id: 'food', category: 'Еда', amount: 5000, date: '2026-12-01', comment: 'Учебный пример: продукты' },
-  { id: 'taxi', category: 'Такси', amount: 2500, date: '2026-12-02', comment: '' },
-  { id: 'cafe', category: 'Кафе', amount: 12000, date: '2026-12-03', comment: 'Учебный пример: встреча в кафе' },
-]
+const READ_ERROR = 'Не удалось прочитать сохранённые траты. Данные не перезаписаны. Проверьте доступ к хранилищу браузера.'
 
-// Показывает учебный список трат на React.
+// Страница учёта расходов.
 function App() {
+  const [initial] = useState(loadExpenses)
+  const [expenses, setExpenses] = useState(initial.expenses)
+  const [status, setStatus] = useState(initial.isReady ? '' : READ_ERROR)
+  const [now, setNow] = useState(() => new Date())
+  const addButtonRef = useRef(null)
+
+  const month = localDate(now).slice(0, 7)
+  const monthLabel = formatMonth(now)
+  const current = expenses.filter((item) => item.date.slice(0, 7) === month)
+
+  // Пересчитывает месяц и суммы.
+  function refresh() {
+    setNow(new Date())
+  }
+
+  useEffect(() => {
+    // Обновляет страницу при возвращении на вкладку.
+    function handleReturn() {
+      if (!document.hidden) setNow(new Date())
+    }
+    window.addEventListener('focus', handleReturn)
+    document.addEventListener('visibilitychange', handleReturn)
+    return () => {
+      window.removeEventListener('focus', handleReturn)
+      document.removeEventListener('visibilitychange', handleReturn)
+    }
+  }, [])
+
+  // Сохраняет новый список трат и возвращает текст ошибки или пустую строку.
+  function saveExpenses(next) {
+    if (!initial.isReady) return 'Сохранение недоступно: сначала проверьте хранилище браузера и обновите страницу.'
+    if (!storeExpenses(next)) return 'Не удалось сохранить изменения. Проверьте свободное место и доступ к хранилищу браузера.'
+    setExpenses(next)
+    refresh()
+    return ''
+  }
+
+  // Добавляет трату в начало списка.
+  function addExpense(expense) {
+    if (!Number.isSafeInteger(sumAmounts(expenses) + expense.amount)) {
+      return { field: 'amount', error: 'Сумма слишком велика для точного расчёта.' }
+    }
+    const item = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, ...expense }
+    const error = saveExpenses([item, ...expenses])
+    if (error === '') setStatus('Трата добавлена.')
+    return { field: '', error }
+  }
+
+  // Удаляет трату и переводит фокус на кнопку добавления.
+  function deleteExpense(id) {
+    const error = saveExpenses(expenses.filter((item) => item.id !== id))
+    setStatus(error || 'Трата удалена.')
+    if (error === '') addButtonRef.current.focus()
+  }
+
+  // Убирает прежнее сообщение при открытии окна.
+  function clearStatus() {
+    if (initial.isReady) setStatus('')
+  }
+
   return (
-    <main className="mx-auto min-h-screen max-w-2xl px-4 py-8 font-sans text-on-surface sm:px-8">
-      <h1 className="mb-8 text-headline font-bold tracking-tight text-primary">
-        Учёт расходов на React
-      </h1>
-      <ul className="space-y-4" aria-label="Траты-примеры">
-        {spends.map((spend) => (
-          <li key={spend.id}>
-            <SpendCard
-              category={spend.category}
-              amount={spend.amount}
-              date={spend.date}
-              comment={spend.comment}
-            />
-          </li>
-        ))}
-      </ul>
+    <main className="mx-auto max-w-[800px] px-4 py-8 max-[520px]:pt-5">
+      <header className="mb-6">
+        <p className="my-4 text-sm font-bold tracking-eyebrow text-primary uppercase">Личные финансы</p>
+        <h1 className="my-2 text-headline font-bold tracking-heading min-[667px]:text-display">Учёт расходов</h1>
+        <p className="my-4 text-muted-foreground">Записывайте траты и следите за итогом месяца.</p>
+      </header>
+      <TotalSection monthLabel={monthLabel} expenses={current} />
+      <BudgetSection
+        month={month}
+        monthLabel={monthLabel}
+        expenses={current}
+        isSpentKnown={initial.isReady}
+        onRefresh={refresh}
+      />
+      <SectionCard title="Добавить трату">
+        <AddSpendDialog triggerRef={addButtonRef} onAdd={addExpense} onOpen={clearStatus} />
+        <p className="empty:hidden" role="status">{status}</p>
+      </SectionCard>
+      <SpendList expenses={expenses} onDelete={deleteExpense} />
+      <footer className="py-4 text-sm text-muted-foreground">Данные сохраняются только в этом браузере.</footer>
+      <FeedbackSection />
     </main>
   )
 }
